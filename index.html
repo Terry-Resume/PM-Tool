@@ -985,12 +985,87 @@ function seed(data){
   return id;
 }
 
+/* ---------- demo project (fictional) ---------- */
+// A small fictional studio project so the page is worth opening on its first visit. Names are from the
+// Kato.8 demo roster (@kato8/core) and every record is invented. Dates are relative to today, so the
+// sprints, burndown and milestone forecasts always look current.
+const DEMO_MEMBERS=[['Idris Calloway','Lead Game Designer',6],['Nell Okonkwo','Game Designer',5],['Anselm Park','Lead Engineer',8],['Bexley Chan','Lead Artist',6],['Fenna Lindqvist','Animator',5],['Kai Mahoe','2D / Pixel Artist',5]];
+function demoData(){
+  const mon=(()=>{let x=TODAY;while(parse(x).getDay()!==1)x=addDays(x,-1);return x})(),d=n=>addDays(mon,n);
+  const S={project:{name:'Last Light',key:'LL',desc:'A fictional lantern-lit action adventure, planned in Throughline. Every name and record here is invented.'},members:[],sprints:[],epics:[],milestones:[],risks:[],nextNum:1},T={};
+  DEMO_MEMBERS.forEach(([name,role,capacity],i)=>S.members.push({id:uid(),name,role,capacity,color:COLORS[i%COLORS.length][0],timeOff:{}}));
+  const burn=(c,done)=>Array.from({length:14},(_,i)=>Math.round(c-done*Math.pow(i/13,1.15)));
+  const sp=[['Sprint 1',-28,-15,'Prove the lantern: light, fuel and a walkable hub town.','closed',36,32],['Sprint 2',-14,-1,'Checkpoints, the first enemy, and the cellar.','closed',38,36],['Sprint 3',0,13,'Boss fight vertical slice, ready for the first playtest.','active',34,0],['Sprint 4',14,27,'Second enemy family and the foundry district.','planned',0,0]];
+  sp.forEach(([name,a,b,goal,status,committed,completed])=>{const o={id:uid(),name,start:d(a),end:d(b),goal,status};if(status==='closed')Object.assign(o,{committed,completed,burn:burn(committed,completed)});if(status==='active')o.committed=committed;S.sprints.push(o)});
+  const ms=[['Playtest build',12,'The vertical slice runs end to end and ten outside playtesters have it.'],['Alpha',56,'Act 1 and Act 2 are playable start to finish with placeholder audio.'],['Public demo',98,'A polished 30-minute demo for the store page.']];
+  ms.forEach(([title,n,desc])=>S.milestones.push({id:uid(),title,date:d(n),desc}));
+  const ep=[['Vertical slice: Act 1',-28,13,0,'Everything needed to hand a stranger a build.'],['Lantern combat',-14,56,1,'Light-as-weapon combat and the first two enemy families.'],['Polish and accessibility',14,98,2,'Audio hooks, accessibility options and store-page assets.']];
+  ep.forEach(([title,a,b,m,desc],i)=>S.epics.push({id:uid(),title,start:d(a),end:d(b),color:COLORS[i][0],milestoneId:S.milestones[m].id,desc}));
+  // [type, title, status, priority, points, member, epic, sprint, start, due, extras]
+  const R=[
+   ['story','Lantern light radius and fuel mechanic','done','P1',8,2,1,0,-28,-20,{st:-28,done:-21}],
+   ['story','Act 1 hub-town block-out','done','P1',5,0,0,0,-28,-22,{st:-28,done:-23}],
+   ['task','Pixel tileset: ruined chapel','done','P2',5,5,0,0,-27,-19,{st:-27,done:-19}],
+   ['task','Lamplighter idle and walk cycles','done','P2',5,4,0,0,-26,-18,{st:-26,done:-17}],
+   ['bug','Camera jitters when crossing room seams','done','P1',3,2,0,0,-22,-19,{st:-22,done:-20,sev:'major'}],
+   ['task','Art direction sheet: palette and light language','done','P2',3,3,0,0,-28,-24,{st:-28,done:-25}],
+   ['story','Dialogue box and portrait frame','done','P3',3,1,0,0,-24,-18,{st:-24,done:-18}],
+   ['story','Save and checkpoint system','done','P1',8,2,0,1,-14,-6,{st:-14,done:-7}],
+   ['story','Enemy: Gloom Moth behavior','done','P1',5,1,1,1,-14,-8,{st:-14,done:-8}],
+   ['task','Gloom Moth sprite and attack animation','done','P2',5,4,1,1,-13,-7,{st:-13,done:-6}],
+   ['task','Pixel tileset: flooded cellar','done','P2',5,5,0,1,-14,-6,{st:-13,done:-5}],
+   ['story','Act 1 puzzle: shuttered windows','done','P2',5,0,0,1,-12,-5,{st:-12,done:-4}],
+   ['bug','Checkpoint restores wrong lantern fuel','done','P1',3,2,0,1,-8,-4,{st:-8,done:-5,sev:'major'}],
+   ['task','Hub-town lighting pass','done','P3',3,3,0,1,-9,-3,{st:-9,done:-3}],
+   ['task','Tutorial copy pass','done','P3',2,1,0,1,-6,-2,{st:-6,done:-2}],
+   ['story','Hollow Warden boss: phase one','inprogress','P0',8,2,0,2,0,9,{st:0}],
+   ['task','Hollow Warden concept and sprite sheet','review','P1',5,3,0,2,0,4,{st:0}],
+   ['task','Warden attack animations','todo','P1',5,4,0,2,5,11,{deps:[16]}],
+   ['story','Boss arena layout and pacing','done','P1',3,0,0,2,0,3,{st:0,done:0}],
+   ['task','Playtest survey and metrics plan','todo','P2',3,0,0,2,4,10,{}],
+   ['story','Gloom Moth swarm variant','inprogress','P2',5,1,1,2,0,8,{st:0}],
+   ['task','Pixel tileset: boss arena','todo','P2',5,5,0,2,1,9,{}],
+   ['story','Boss reward: lantern upgrade choice','todo','P2',5,0,1,3,14,22,{}],
+   ['story','Second enemy family: Ember Hounds','todo','P1',8,2,1,3,14,26,{}],
+   ['task','Ember Hound sprites and animations','todo','P2',5,4,1,3,16,26,{deps:[23]}],
+   ['task','Act 2 tileset: foundry','todo','P2',5,5,1,3,14,24,{}],
+   ['story','Settings menu and key remapping','todo','P3',5,1,2,3,18,27,{}],
+   ['story','Ambient soundscape hooks','backlog','P2',5,null,2,null,null,null,{}],
+   ['task','Localization-ready string tables','backlog','P3',3,null,2,null,null,null,{}],
+   ['feature','Colour-blind safe light cues','backlog','P2',5,null,2,null,null,null,{votes:7}],
+   ['task','Store page capsule art','backlog','P3',3,null,2,null,null,null,{}],
+   ['feature','Photo mode','backlog','P3',5,null,null,null,null,null,{votes:4}],
+   ['bug','Fuel gauge overlaps the minimap at 21:9','triage','P2',0,null,null,null,null,null,{sev:'minor',reporter:'Playtest feedback form'}],
+   ['bug','Hub-town villager walks through the well','triage','P3',0,null,null,null,null,null,{sev:'trivial',reporter:'Internal QA'}],
+   ['feature','Let players name their lantern','triage','P3',0,null,null,null,null,null,{votes:12,reporter:'Community survey'}],
+  ];
+  const ids=R.map(()=>uid());
+  R.forEach(([type,title,status,priority,points,who,epic,sprint,a,b,x],i)=>{
+    const t={id:ids[i],key:'LL-'+(i+1),createdAt:d(Math.min(-1,(x.st!=null?x.st:a!=null?a:-6)-4)),rank:i+1,startedAt:x.st!=null?d(x.st):null,doneAt:x.done!=null?d(x.done):null,
+      title,type,priority,severity:x.sev||null,points,assignee:who!=null?S.members[who].id:null,epicId:epic!=null?S.epics[epic].id:null,
+      start:a!=null?d(a):null,due:b!=null?d(b):null,deps:(x.deps||[]).map(k=>ids[k]),votes:x.votes||0,reporter:x.reporter||'',labels:'',desc:'',
+      sprintId:sprint!=null?S.sprints[sprint].id:null,status};
+    T[t.id]=t});
+  S.nextNum=R.length+1;
+  S.members[4].timeOff[S.sprints[2].id]=2; // Fenna is out two days this sprint, so the capacity heat map shows a real overbooking
+  const m=i=>S.members[i].id;
+  [['risk','Boss difficulty spike drives playtester drop-off',2,3,'open',0,'Ship an assist toggle and watch the first-ten-minutes funnel.'],
+   ['risk','One engineer carries the boss fight and the build pipeline',3,2,'mitigating',2,'Pull the pipeline task into Sprint 4 and pair on the boss.'],
+   ['assumption','The playtest build fits a 1.5 GB download',1,2,'open',2,'Confirm texture budgets after the arena tileset lands.'],
+   ['dependency','Boss audio stems arrive from the sound team before Alpha',2,2,'open',1,'Agree a drop date at the next cross-team sync.'],
+   ['issue','Gloom Moth pathing stutters on low-end GPUs',2,2,'mitigating',2,'Profile on the minimum-spec machine; cap active moths at six.'],
+   ['risk','Tileset licence unclear for the chapel set',1,2,'closed',null,'Replaced with in-house tiles.']
+  ].forEach(([kind,title,likelihood,impact,status,owner,mitigation])=>S.risks.push({id:uid(),kind,title,likelihood,impact,status,owner:owner!=null?m(owner):null,mitigation}));
+  return {S,T};
+}
+function loadDemo(){seed(demoData());toast('Loaded the Last Light demo project. Everything in it is fictional.')}
+
 /* ---------- welcome (no projects yet) ---------- */
 function vWelcome(){
   return '<section class="panel welcome"><p class="small muted">Welcome to Throughline</p>'+
   '<h1>Plan the work. See the path to launch.</h1>'+
   '<p class="lead">Throughline is a project planning tool that keeps the roadmap, the sprint, and delivery health in one place, so you can tell early whether a milestone is still reachable.</p>'+
-  '<div class="row"><button class="btn pri lg" data-act="new-project">Create your first project</button></div>'+
+  '<div class="row"><button class="btn pri lg" data-act="new-project">Create your first project</button><button class="btn lg" data-act="load-demo">Explore a demo project</button></div>'+
   '<ul class="wfeat">'+
   '<li><b>Roadmap and milestones</b><span>Epics over time, with each milestone forecast from real velocity.</span></li>'+
   '<li><b>Backlog and sprint planning</b><span>Rank by dragging, then size the sprint against capacity net of time off.</span></li>'+
@@ -1018,6 +1093,7 @@ document.addEventListener('click',e=>{
     case 'sprint':openSprint(id);break;case 'new-sprint':openSprint();break;
     case 'settings':openSettings();break;
     case 'new-project':openNewProject();break;
+    case 'load-demo':loadDemo();break;
     case 'open-project':switchProject(id);UI.view='dashboard';closeModal();render();$('#mainwrap').scrollTop=0;break;
     case 'start-sprint':startSprint(id);break;case 'complete-sprint':completeSprint(id);break;
     case 'autofill':autofill(id);break;

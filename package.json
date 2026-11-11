@@ -1,0 +1,17 @@
+{
+  "name": "kato8-throughline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throughline: browser-based project planning for the Kato.8 internal-tools suite.",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "@kato8/core": "github:Terry-Resume/kato8-core#v0.1.0",
+    "jsdom": "^25.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
