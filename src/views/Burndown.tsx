@@ -45,7 +45,7 @@ export function sprintSeries(p: Project, s: Sprint, m: Metric) {
 
 export function Burndown({ p }: { p: Project }) {
   const f = useUI(s => s.f), setF = useUI(s => s.setF), m = f.bdMetric, unit = m === 'points' ? 'points' : 'tickets';
-  const settings = cfg(p), financeUrl = settings.financeApiUrl.trim(), financeProject = settings.financeProject.trim();
+  const settings = cfg(p), financeUrl = settings.financeApiUrl.trim() || location.origin, financeProject = settings.financeProject.trim();
   const opts = sortedSprints(p).filter(s => s.status !== 'planned').reverse();
   const s = byId(opts, f.bdSprint) || activeSprint(p) || opts[0];
   const [finance, setFinance] = useState<FinanceState>({ status: 'idle' });

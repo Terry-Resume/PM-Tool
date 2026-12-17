@@ -1,45 +1,34 @@
-# Throughline
+# Projects
 
-A project planning tool: roadmap, Gantt timeline with critical path and baselines, backlog and sprint planning, sprint board, burndown and burnup charts, an implementation plan for PM tasks, retrospectives, a RAID log, flow metrics (control chart, Cpk, Monte Carlo), and Scrum Master, Agile Coach, and Lean Six Sigma coaches with optional Claude chat.
+**Live: [terry-resume.github.io/PM-Tool](https://terry-resume.github.io/PM-Tool/)**
 
-Built with React 19, TypeScript, Vite, Zustand + Immer (state with undo/redo), and dnd-kit (drag and drop).
+Project planning for a game studio: roadmap, Gantt timeline with a critical path, sprint board, burndown, retrospectives and flow metrics.
+
+Built with React and Vite. All people, games and numbers are fictional.
+
+## What it shares
+
+- Tickets here show up as due dates in Calendar, rows in Analytics and workload in People
+- The burndown view reads sprint spending from Finance
+- Someone hired in People becomes a member of their project here
+- A finished plan here moves the charts in Analytics
+
+The coach chat is optional. It runs on a key the visitor enters, which stays in their browser and goes only to `api.anthropic.com`. Every other feature works without one.
+
+## How the apps share data
+
+This is one of twelve apps for Lantern Row Games, a fictional studio. They are all published under one address, so they share storage in the visitor’s browser. `studio/` answers `fetch('/api/…')` calls from that storage and tells every open tab when something changes. There is no server and no sign-in. Each visitor has their own copy of the data, and “Reset sample data” in the app menu restores the original.
+
+Every repository carries the same `studio/` folder, so a change to it needs copying to the other eleven.
+
+The other apps: [Calendar](https://terry-resume.github.io/Calendar-Scheduler/), [Documents](https://terry-resume.github.io/Document-Repo/), [People](https://terry-resume.github.io/HR-Tool/), [Assistant](https://terry-resume.github.io/Executive-Assistant/), [Job search](https://terry-resume.github.io/Job-Agent/), [Video](https://terry-resume.github.io/Video-Editor/), [Social](https://terry-resume.github.io/Social-Media-Dash/), [Finance](https://terry-resume.github.io/burnrate-finance/), [Analytics](https://terry-resume.github.io/prism-analytics/), [AI quality](https://terry-resume.github.io/PRD/), [Legal](https://terry-resume.github.io/Legal-Agent/).
 
 ## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-checks, then builds to dist/
-npm run preview    # serves the production build
+npm run dev
+npm run build
 ```
 
-`dist/` is static and can be hosted anywhere (Vercel, Netlify, GitHub Pages, S3). It uses relative paths, so it also works from a subfolder.
-
-## Data
-
-Everything is saved in the browser's localStorage under `throughline:v3`. Projects saved by the old single-file version (`throughline:v2`) are migrated automatically on first load; the old copy is left in place. Use **Settings → Your data** to download a JSON backup, import one, or export tickets as CSV.
-
-The coach chats are optional and use the viewer's own Anthropic API key, stored only in their browser and sent only to `api.anthropic.com` along with a snapshot of the current project.
-
-## Burnrate Finance
-
-The Burndown view can show cumulative sprint spending beside work burndown. In **Settings → Sprint cost feed**, enter the deployed Burnrate Finance site origin and, optionally, the matching Finance project name. The integration reads `GET /api/finance?view=sprint-cost` and does not need a Finance write key. Add the PM app's browser origin to Finance's `ALLOWED_ORIGINS` setting so the browser can read the API.
-
-## Layout
-
-| Path | What it holds |
-| --- | --- |
-| `src/model/types.ts` | Data model |
-| `src/model/store.ts` | Data store: undo/redo, debounced persistence, migration |
-| `src/model/ui.ts` | UI state, hash routing (`#/<projectId>/<view>`), toasts, modals |
-| `src/model/selectors.ts` | Velocity, burndown, forecasts, milestone status, attention items |
-| `src/model/flow.ts` | Cycle time, XmR limits, Cpk, CFD, Pareto, Monte Carlo, critical path |
-| `src/model/coaches.ts` | Rule-based coach checks (each can be switched off in Settings) and generated briefs |
-| `src/model/ai.ts` | Claude connection, coach prompts, project snapshot, streaming chat |
-| `src/components/` | UI primitives, charts, forms, drag and drop |
-| `src/views/` | One file per area of the app |
-| `legacy/` | The original single-file HTML version, kept for reference |
-
-## Keyboard
-
-`Ctrl K` command palette · `N` new ticket · `Ctrl Z` / `Ctrl Shift Z` undo / redo · `Ctrl Enter` save a form · `Esc` close
+Run on its own, an app works with its own copy of the sample data. Pushing to `main` publishes the site through GitHub Actions.

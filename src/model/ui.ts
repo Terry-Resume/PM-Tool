@@ -56,7 +56,7 @@ export const useUI = create<UIState>((set, get) => ({
   modal: null,
   toasts: [],
   palette: false,
-  theme: (read(LS_THEME) as Theme) || 'system',
+  theme: (read(LS_THEME) as Theme) || 'light',
   f: FILTERS,
   selected: [],
   setF: patch => set({ f: { ...get().f, ...patch } }),

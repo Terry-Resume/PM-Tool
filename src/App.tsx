@@ -149,7 +149,7 @@ export default function App() {
   const main = useRef<HTMLDivElement>(null);
   useEffect(() => { syncRoute(); const h = () => syncRoute(); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, []);
   useEffect(() => { if (theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme }, [theme]);
-  useEffect(() => { main.current?.scrollTo({ top: 0 }); document.title = `${p && view !== 'portfolio' ? (ALL_VIEWS[view] || 'Project overview') + ' · ' + p.name : 'All projects'} | Throughline` }, [view, p?.id]);
+  useEffect(() => { main.current?.scrollTo({ top: 0 }); document.title = `${p && view !== 'portfolio' ? (ALL_VIEWS[view] || 'Project overview') + ' · ' + p.name : 'All projects'} | Projects` }, [view, p?.id]);
   useScopeLog(p);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

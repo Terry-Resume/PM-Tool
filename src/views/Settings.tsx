@@ -107,10 +107,10 @@ export function Settings({ p }: { p: Project }) {
         <div className="rowflex"><Btn variant="pri" disabled={!dirty} onClick={saveBasics}>Save project details</Btn>{dirty && <Btn variant="ghost" onClick={() => setBasics({ name: p.name, key: p.key, desc: p.desc })}>Discard</Btn>}</div>
       </Section>
 
-      <Section title="Sprint cost feed" desc="Read sprint spending from Burnrate Finance and show it beside work burndown. This connection is read-only.">
+      <Section title="Sprint cost feed" desc="Sprint spending comes from Finance and shows beside the burndown. This connection is read-only.">
         <div className="fgrid flat">
-          <label className="fld wide"><span>Burnrate Finance URL</span><input type="url" value={st.financeApiUrl} placeholder="https://your-burnrate-finance.vercel.app" onChange={e => set('Change finance URL', x => { x.financeApiUrl = e.target.value }, 'finance-url')} /><small>Enter the deployed site origin, without a path. In Finance, allow this PM app’s origin in ALLOWED_ORIGINS.</small></label>
-          <label className="fld"><span>Finance project</span><input value={st.financeProject} placeholder="All projects" onChange={e => set('Change finance project', x => { x.financeProject = e.target.value }, 'finance-project')} /><small>Must match a project name in Burnrate Finance. Leave blank to include all projects.</small></label>
+          <label className="fld wide"><span>Another Finance site (optional)</span><input type="url" value={st.financeApiUrl} placeholder="Leave blank to use the studio’s Finance app" onChange={e => set('Change finance URL', x => { x.financeApiUrl = e.target.value }, 'finance-url')} /><small>Only needed if you host Finance somewhere else.</small></label>
+          <label className="fld"><span>Finance project</span><input value={st.financeProject} placeholder="All projects" onChange={e => set('Change finance project', x => { x.financeProject = e.target.value }, 'finance-project')} /><small>Must match a project name in Finance. Leave blank to include all projects.</small></label>
         </div>
       </Section>
 

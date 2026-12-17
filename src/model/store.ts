@@ -1,29 +1,10 @@
 import { create } from 'zustand';
 import { produce, type Draft } from 'immer';
 import type { Project, Ticket, Workspace } from './types';
+import { read, subscribe, write } from '../../studio/index';
 import { TODAY, nextMonday, addDays, uid } from '../lib/dates';
 
-const LS = 'throughline:v3';
-const LS_LEGACY = 'throughline:v2';
-
 /* ---------- loading and migration ---------- */
-// Projects saved by the single-file version keep tickets in a separate map and project info in a nested object.
-function migrateLegacy(j: any): Workspace {
-  const projects: Record<string, Project> = {};
-  Object.entries<any>(j.PS || {}).forEach(([id, s]) => {
-    if (!s || !s.project) return;
-    projects[id] = normalize({
-      ...s,
-      id,
-      name: s.project.name,
-      key: s.project.key,
-      desc: s.project.desc || '',
-      settings: s.flow && s.flow.usl ? { usl: s.flow.usl } : {},
-      tickets: (j.PT || {})[id] || {},
-    });
-  });
-  return { projects };
-}
 export function normalize(p: any): Project {
   return {
     id: p.id || uid(),
@@ -44,16 +25,10 @@ export function normalize(p: any): Project {
     tickets: Object.fromEntries(Object.entries<any>(p.tickets || {}).map(([k, t]) => [k, { deps: [], votes: 0, labels: '', desc: '', reporter: '', ...t } as Ticket])),
   };
 }
+/** The workspace is a shared collection: Calendar, People, Finance and Analytics read it too. */
 function load(): Workspace {
-  try {
-    const j = JSON.parse(localStorage.getItem(LS) || 'null');
-    if (j && j.projects) return { projects: Object.fromEntries(Object.entries<any>(j.projects).map(([k, p]) => [k, normalize(p)])) };
-  } catch {}
-  try {
-    const j = JSON.parse(localStorage.getItem(LS_LEGACY) || 'null');
-    if (j && j.PS) return migrateLegacy(j);
-  } catch {}
-  return { projects: {} };
+  const shared = read<Workspace>('workspace');
+  return { projects: Object.fromEntries(Object.entries(shared.projects).map(([k, p]) => [k, normalize(p)])) };
 }
 
 /* ---------- data store with undo ---------- */
@@ -63,6 +38,8 @@ interface DataState {
   past: Entry[];
   future: Entry[];
   saveError: boolean;
+  /** True while applying a change that came from another app. */
+  fromShared: boolean;
   /** Apply a change. `coalesce` merges rapid edits with the same key into one undo step; `silent` skips undo. */
   mutate: (label: string, fn: (d: Draft<Workspace>) => void, opts?: { coalesce?: string; silent?: boolean }) => void;
   undo: () => string | null;
@@ -74,6 +51,7 @@ export const useData = create<DataState>((set, get) => ({
   past: [],
   future: [],
   saveError: false,
+  fromShared: false,
   mutate(label, fn, opts = {}) {
     const { ws, past } = get();
     const next = produce(ws, fn);
@@ -103,26 +81,31 @@ export const useData = create<DataState>((set, get) => ({
   },
 }));
 
-let saveT: ReturnType<typeof setTimeout> | undefined, pending = false;
+let saveT: ReturnType<typeof setTimeout> | undefined, pending: string | null = null, saving = false;
 function flush() {
   clearTimeout(saveT);
-  if (!pending) return;
-  pending = false;
-  try {
-    localStorage.setItem(LS, JSON.stringify(useData.getState().ws));
-    if (useData.getState().saveError) useData.setState({ saveError: false });
-  } catch {
-    useData.setState({ saveError: true });
-  }
+  if (pending === null) return;
+  const note = pending;
+  pending = null;
+  saving = true;
+  write('workspace', useData.getState().ws, note || undefined);
+  saving = false;
 }
 useData.subscribe((s, prev) => {
-  if (s.ws === prev.ws) return;
-  pending = true;
+  if (s.ws === prev.ws || s.fromShared) return;
+  // Background bookkeeping (silent changes) adds no undo step, so it stays out of the shared activity list too.
+  const step = s.past[s.past.length - 1];
+  pending = step && step !== prev.past[prev.past.length - 1] ? step.label : pending || '';
   clearTimeout(saveT);
   saveT = setTimeout(flush, 250);
 });
-// Only writes when a change is still waiting to be saved, so it never clobbers storage written elsewhere.
-window.addEventListener('beforeunload', flush);
+// Another app changed the workspace: show it here. Local edits still waiting to be saved go first.
+subscribe('workspace', () => {
+  if (saving) return;
+  flush();
+  useData.setState({ ws: load(), fromShared: true });
+  useData.setState({ fromShared: false });
+});
 window.addEventListener('pagehide', flush);
 
 /** Mutate a single project by id. */
