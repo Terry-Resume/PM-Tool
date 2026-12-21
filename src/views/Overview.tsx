@@ -17,7 +17,7 @@ export function runAction(a: Action) {
 }
 
 export function Dashboard({ p }: { p: Project }) {
-  const a = activeSprint(p), v = velocity(p), [hcls, hl] = projectHealth(p);
+  const a = activeSprint(p), v = velocity(p), [hcls, hl, hwhy] = projectHealth(p);
   const all = tickets(p).filter(t => t.status !== 'triage'), totP = pts(all), doneP = pts(all.filter(isDone)), pct = totP ? Math.round(doneP / totP * 100) : 0;
   const ms = [...p.milestones].sort((x, y) => (x.date < y.date ? -1 : 1)), final = ms[ms.length - 1];
   const first = [...p.sprints.map(s => s.start), ...p.epics.map(e => e.start), TODAY].sort()[0];
@@ -34,7 +34,7 @@ export function Dashboard({ p }: { p: Project }) {
     <section className="panel ovhero">
       <div className="ovtop">
         <div><p className="small muted">Project overview</p><h1 className="ovname">{p.name}</h1>{p.desc ? <p className="ovdesc">{p.desc}</p> : <p className="ovdesc muted"><button className="link" onClick={openSettings}>Add a one-line project objective</button></p>}</div>
-        <div className={`ovhealth ${hcls}`}><span>Project health</span><b>{hl}</b></div>
+        <div className={`ovhealth ${hcls}`}><span>Project health</span><b>{hl}</b>{hwhy ? <small>{hwhy}</small> : null}</div>
       </div>
       <div className="ovstats">
         <div><b>{pct}%</b><span>of {totP} points complete</span></div>

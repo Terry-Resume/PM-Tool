@@ -9,7 +9,7 @@ import { cfg } from './constants';
 export const AI_MODELS: [string, string][] = [
   ['claude-opus-5-5', 'Claude Opus 5.5 (most capable)'],
   ['claude-sonnet-5-5', 'Claude Sonnet 5.5 (faster, lower cost)'],
-  ['claude-haiku-4-5', 'Claude Haiku 4.5 (fastest)'],
+  ['claude-haiku-5-5', 'Claude Haiku 5.5 (fastest)'],
 ];
 export const AI_EFFORT: [string, string][] = [['low', 'Low (quickest)'], ['medium', 'Medium (balanced)'], ['high', 'High (most thorough)']];
 
@@ -135,7 +135,7 @@ export const useAI = create<AIState>((set, get) => ({
       const client = new Anthropic({ apiKey: conf.key, dangerouslyAllowBrowser: true });
       const model = conf.model || 'claude-opus-5-5';
       const params: Record<string, unknown> = { model, max_tokens: 16000, system: systemPrompt(p, kind), messages: hist.map(m => ({ role: m.role, content: m.content })) };
-      if (model !== 'claude-haiku-4-5') params.output_config = { effort: conf.effort || 'medium' };
+      if (!model.startsWith('claude-haiku')) params.output_config = { effort: conf.effort || 'medium' };
       // On a safety-classifier refusal the API re-runs the request on Anthropic's recommended fallback model.
       if (model === 'claude-opus-5-5' || model === 'claude-sonnet-5-5') { params.fallbacks = 'default'; params.betas = ['server-side-fallback-2026-07-01'] }
       const stream = client.beta.messages.stream(params as any);

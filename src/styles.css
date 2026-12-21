@@ -264,6 +264,7 @@ td.num,th.num{text-align:right}
 .ovhealth{border-radius:10px;padding:10px 16px;min-width:150px}
 .ovhealth span{display:block;font-size:.8rem;opacity:.85}
 .ovhealth b{font-size:1.35rem;letter-spacing:-.02em}
+.ovhealth small{display:block;max-width:260px;margin-top:4px;font-size:.8rem;line-height:1.35}
 .ovhealth{background:var(--sunk)}.ovhealth.ok{background:var(--ok-soft);color:var(--ok)}.ovhealth.warn{background:var(--warn-soft);color:var(--warn)}.ovhealth.bad{background:var(--bad-soft);color:var(--bad)}
 .ovstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .ovstats b{display:block;font-size:1.45rem;letter-spacing:-.02em;line-height:1.15}

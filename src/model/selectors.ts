@@ -127,12 +127,23 @@ export function attentionItems(p: Project): Attn[] {
   const rank: Record<string, number> = { bad: 0, warn: 1, '': 2, ok: 3 };
   return out.sort((x, y) => rank[x.cls] - rank[y.cls]);
 }
-export function projectHealth(p: Project): [Cls, string] {
-  if (!tickets(p).length && !p.milestones.length) return ['', 'Not started'];
-  const a = activeSprint(p), pl = a ? sprintPulse(p, a) : null, st = p.milestones.map(m => msStatus(p, m));
-  if (st.some(r => r.cls === 'bad') || (pl && pl.cls === 'bad')) return ['bad', 'Off track'];
-  if (st.some(r => r.cls === 'warn') || (pl && pl.cls === 'warn')) return ['warn', 'At risk'];
-  return ['ok', 'On track'];
+/** Health, its label, and the one signal that decided it, so the badge can say why. */
+export function projectHealth(p: Project): [Cls, string, string] {
+  if (!tickets(p).length && !p.milestones.length) return ['', 'Not started', ''];
+  const a = activeSprint(p), pl = a ? sprintPulse(p, a) : null;
+  const st = p.milestones.map(m => ({ m, r: msStatus(p, m) }));
+  const ms = (cls: Cls) => st.find(x => x.r.cls === cls);
+  const why = (x: { m: Milestone; r: ReturnType<typeof msStatus> }) => x.r.f.date && x.r.st !== 'Missed'
+    ? `${x.m.title} forecast ${fmtD(x.r.f.date)}, ${plural(diff(x.m.date, x.r.f.date), 'day')} after its ${fmtD(x.m.date)} target`
+    : `${x.m.title} ${x.r.st.toLowerCase()} (target ${fmtD(x.m.date)})`;
+  const sprint = () => `${a!.name}: ${pl!.sig.charAt(0).toLowerCase()}${pl!.sig.slice(1)}`;
+  const bad = ms('bad');
+  if (bad) return ['bad', 'Off track', why(bad)];
+  if (pl && pl.cls === 'bad') return ['bad', 'Off track', sprint()];
+  const warn = ms('warn');
+  if (warn) return ['warn', 'At risk', why(warn)];
+  if (pl && pl.cls === 'warn') return ['warn', 'At risk', sprint()];
+  return ['ok', 'On track', 'Every milestone is forecast on time and the sprint is on pace'];
 }
 
 /* ---------- burndown / burnup ---------- */
